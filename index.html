@@ -1,0 +1,989 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Direito Penal I</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 5px solid #e74c3c;
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .progress-container {
+            padding: 15px 25px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .quiz-content {
+            padding: 25px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+        }
+        
+        .question h3 {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .options {
+            margin: 20px 0;
+        }
+        
+        .option {
+            margin-bottom: 12px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .option input {
+            margin-right: 10px;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .correct {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .incorrect {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .timer {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .timer span {
+            color: #e74c3c;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        #submitBtn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+        
+        #submitBtn:hover {
+            background: linear-gradient(to right, #2980b9, #2573a7);
+            transform: translateY(-2px);
+        }
+        
+        #nextBtn {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            display: none;
+        }
+        
+        #nextBtn:hover {
+            background: linear-gradient(to right, #27ae60, #219653);
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+        
+        .results h2 {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #3498db, #2ecc71);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .results-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        #downloadBtn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        #downloadBtn:hover {
+            background: linear-gradient(to right, #c0392b, #a93226);
+            transform: translateY(-2px);
+        }
+        
+        #restartBtn {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+            color: white;
+        }
+        
+        #restartBtn:hover {
+            background: linear-gradient(to right, #e67e22, #d35400);
+            transform: translateY(-2px);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .results-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Quiz de Direito Penal I</h1>
+            <p>Teste seus conhecimentos sobre Direito Penal com base no conteúdo estudado</p>
+        </header>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="progressCount">Questão 1 de 40</span>
+                <span id="scoreCount">Acertos: 0/0</span>
+            </div>
+        </div>
+        
+        <div class="quiz-content">
+            <div id="questionContainer">
+                <div class="question">
+                    <h3 id="questionText"></h3>
+                    <div class="options" id="optionsContainer"></div>
+                </div>
+                
+                <div class="timer" id="timerContainer">
+                    Próxima questão em: <span id="countdown">10</span> segundos
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <div class="buttons">
+                    <button id="submitBtn">Confirmar Resposta</button>
+                    <button id="nextBtn">Próxima Questão</button>
+                </div>
+            </div>
+            
+            <div class="results" id="results">
+                <h2>Resultado do Quiz</h2>
+                <div class="score" id="scoreText"></div>
+                <p id="performanceText"></p>
+                
+                <div class="results-buttons">
+                    <button id="downloadBtn">Baixar Questões com Respostas</button>
+                    <button id="restartBtn">Refazer Quiz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array com as questões do quiz
+        const questions = [
+            {
+                question: "Qual é o conceito formal de Direito Penal?",
+                options: [
+                    "Conjunto de normas que estabelece ações ou omissões delitivas, cominando-lhes consequências jurídicas",
+                    "Comportamentos considerados altamente reprováveis ou danosos ao organismo social",
+                    "Modo de controle social utilizado pelo Estado",
+                    "Conjunto de valorações e princípios que orientam a aplicação das normas penais"
+                ],
+                correct: 0,
+                explanation: "O conceito formal de Direito Penal refere-se ao setor do ordenamento jurídico público que estabelece as ações ou omissões delitivas, cominando-lhes determinadas consequências jurídicas (página 7)."
+            },
+            {
+                question: "Qual das seguintes características é atribuída ao moderno Direito Penal?",
+                options: [
+                    "Caráter fragmentário",
+                    "Intervenção máxima",
+                    "Indeterminação das sanções",
+                    "Aplicação retroativa"
+                ],
+                correct: 0,
+                explanation: "Uma das principais características do moderno Direito Penal é o seu caráter fragmentário, no sentido de que representa a ultima ratio do sistema para a proteção daqueles bens e interesses de maior importância (página 9)."
+            },
+            {
+                question: "Qual princípio constitucional determina que 'não haverá crime sem lei anterior que o defina, nem pena sem prévia cominação legal'?",
+                options: [
+                    "Princípio da intervenção mínima",
+                    "Princípio da legalidade",
+                    "Princípio da proporcionalidade",
+                    "Princípio da culpabilidade"
+                ],
+                correct: 1,
+                explanation: "O princípio da legalidade está previsto no art. 5º, inc. XXXIX, da Constituição Federal, que determina que 'não haverá crime sem lei anterior que o defina, nem pena sem prévia cominação legal' (página 29)."
+            },
+            {
+                question: "Qual escola penal surgiu após a publicação da obra 'O homem delinquente' de Cesare Lombroso?",
+                options: [
+                    "Escola Clássica",
+                    "Escola Positiva",
+                    "Terza Scuola",
+                    "Escola Humanitária"
+                ],
+                correct: 1,
+                explanation: "A Escola Positiva surgiu após a publicação da obra 'O homem delinquente' de Cesare Lombroso, sustentando a existência do criminoso nato e contrariando o livre-arbítrio (página 18)."
+            },
+            {
+                question: "Qual princípio orienta e limita o poder incriminador do Estado, preconizando que a criminalização de uma conduta só se legitima se constituir meio necessário para a prevenção de ataques contra bens jurídicos importantes?",
+                options: [
+                    "Princípio da legalidade",
+                    "Princípio da intervenção mínima",
+                    "Princípio da ofensividade",
+                    "Princípio da culpabilidade"
+                ],
+                correct: 1,
+                explanation: "O princípio da intervenção mínima, também conhecido como ultima ratio, orienta e limita o poder incriminador do Estado, preconizando que a criminalização de uma conduta só se legitima se constituir meio necessário para a prevenção de ataques contra bens jurídicos importantes (página 31)."
+            },
+            {
+                question: "Qual é a fonte imediata do Direito Penal?",
+                options: [
+                    "A jurisprudência",
+                    "A doutrina",
+                    "A lei em sentido estrito",
+                    "Os costumes"
+                ],
+                correct: 2,
+                explanation: "Como regra, na seara penal, a fonte imediata (ou direta) é a lei em sentido estrito (norma emanada do Poder Legislativo) (página 21)."
+            },
+            {
+                question: "Segundo Claus Roxin, o que são bens jurídicos?",
+                options: [
+                    "Interesses religiosos e morais",
+                    "Circunstâncias reais dadas ou finalidades necessárias para uma vida segura e livre",
+                    "Valores sociais determinados pelo legislador",
+                    "Elementos da norma penal"
+                ],
+                correct: 1,
+                explanation: "Para Claus Roxin, bens jurídicos são circunstâncias reais dadas ou finalidades necessárias para uma vida segura e livre, que garanta todos os direitos humanos e fundamentais de cada indivíduo na sociedade (página 24)."
+            },
+            {
+                question: "Qual princípio proíbe penas de morte, perpétuas, de trabalhos forçados, de banimento e cruéis?",
+                options: [
+                    "Princípio da humanidade",
+                    "Princípio da legalidade",
+                    "Princípio da proporcionalidade",
+                    "Princípio da culpabilidade"
+                ],
+                correct: 0,
+                explanation: "O princípio da humanidade, deduzido da dignidade da pessoa humana, exclui a cominação, aplicação e execução de penas de morte, perpétuas, de trabalhos forçados, de banimento e cruéis (página 46)."
+            },
+            {
+                question: "Qual teoria da ação foi elaborada por Weizel em oposição ao conceito causal de ação?",
+                options: [
+                    "Teoria causal-naturalista",
+                    "Teoria final da ação",
+                    "Teoria social da ação",
+                    "Teoria psicológica da ação"
+                ],
+                correct: 1,
+                explanation: "Weizel elaborou o conceito finalista em oposição ao conceito causal de ação, e principalmente à insustentável separação entre a vontade e seu conteúdo (página 123)."
+            },
+            {
+                question: "O que caracteriza o crime omissivo próprio?",
+                options: [
+                    "A omissão de um dever de agir para evitar um resultado",
+                    "A desobediência a uma norma mandamental",
+                    "A ação comissiva que produz resultado",
+                    "A omissão que causa resultado lesivo"
+                ],
+                correct: 1,
+                explanation: "Os crimes omissivos próprios consistem numa desobediência a uma norma mandamental, norma esta que determina a prática de uma conduta, que não é realizada (página 133)."
+            },
+            {
+                question: "Qual é a teoria adotada pelo Código Penal brasileiro para determinar a relação de causalidade?",
+                options: [
+                    "Teoria da imputação objetiva",
+                    "Teoria da causalidade adequada",
+                    "Teoria da equivalência das condições",
+                    "Teoria da relevância jurídica"
+                ],
+                correct: 2,
+                explanation: "O Código Penal brasileiro adota a teoria da equivalência das condições, também conhecida como teoria da conditio sine qua non, para determinar a relação de causalidade (página 143)."
+            },
+            {
+                question: "Qual elemento NÃO integra a estrutura do dolo?",
+                options: [
+                    "Elemento intelectual (consciência)",
+                    "Elemento volitivo (vontade)",
+                    "Elemento normativo (valoração)",
+                    "Representação psíquica do fato"
+                ],
+                correct: 2,
+                explanation: "O dolo é composto de um elemento intelectual (consciência, ou representação psíquica) e de um elemento volitivo (vontade, ou energia psíquica), como fatores formadores da ação típica dolosa (página 158)."
+            },
+            {
+                question: "O que é erro de tipo segundo o Código Penal?",
+                options: [
+                    "Erro sobre a ilicitude do fato",
+                    "Erro sobre as circunstâncias de fato do tipo legal",
+                    "Erro sobre a aplicação da pena",
+                    "Erro sobre a competência do juízo"
+                ],
+                correct: 1,
+                explanation: "O erro de tipo significa defeito de conhecimento do tipo legal e, assim, exclui o dolo, porque uma representação ausente ou incompleta não pode informar o dolo de tipo (página 161)."
+            },
+            {
+                question: "Qual elemento NÃO integra o tipo de injusto culposo?",
+                options: [
+                    "Inobservância do cuidado objetivo devido",
+                    "Produção de um resultado e nexo causal",
+                    "Previsibilidade objetiva do resultado",
+                    "Dolo direto de primeiro grau"
+                ],
+                correct: 3,
+                explanation: "O tipo de injusto culposo apresenta os seguintes elementos constitutivos: inobservância do cuidado objetivo devido; produção de um resultado e nexo causal; previsibilidade objetiva do resultado; conexão interna entre desvalor da ação e desvalor do resultado (página 166)."
+            },
+            {
+                question: "Qual modalidade de culpa caracteriza-se pela prática de uma conduta arriscada ou perigosa?",
+                options: [
+                    "Negligência",
+                    "Imprudência",
+                    "Imperícia",
+                    "Culpa consciente"
+                ],
+                correct: 1,
+                explanation: "Imprudência é a prática de uma conduta arriscada ou perigosa e tem caráter comissivo (página 171)."
+            },
+            {
+                question: "O que caracteriza a legítima defesa?",
+                options: [
+                    "Conflito entre bens jurídicos de valor diferente",
+                    "Agressão injusta, atual ou iminente, a direito próprio ou alheio",
+                    "Estrito cumprimento de dever legal",
+                    "Exercício regular de direito"
+                ],
+                correct: 1,
+                explanation: "A situação justificante da legítima defesa caracteriza-se pela existência de agressão injusta, atual ou iminente, a direito próprio ou alheio (página 188)."
+            },
+            {
+                question: "Qual elemento NÃO integra a estrutura da culpabilidade?",
+                options: [
+                    "Capacidade de culpabilidade",
+                    "Potencial consciência da ilicitude",
+                    "Exigibilidade de conduta diversa",
+                    "Dolo ou culpa"
+                ],
+                correct: 3,
+                explanation: "A estrutura do conceito de culpabilidade é constituída por: capacidade de culpabilidade (ou imputabilidade), conhecimento do injusto, e exigibilidade de conduta diversa (página 202)."
+            },
+            {
+                question: "Qual é a consequência legal da incapacidade de culpabilidade por doença mental?",
+                options: [
+                    "Aplicação de pena reduzida",
+                    "Aplicação de medida de segurança",
+                    "Isenção de pena",
+                    "Substituição da pena por advertência"
+                ],
+                correct: 1,
+                explanation: "A consequência legal da incapacidade de culpabilidade por doença mental ou por desenvolvimento mental incompleto ou retardado é a aplicação de medida de segurança de internação em casa de custódia e de tratamento psiquiátrico ou de tratamento ambulatorial (página 205)."
+            },
+            {
+                question: "O que é erro de proibição?",
+                options: [
+                    "Erro sobre as circunstâncias de fato do tipo legal",
+                    "Erro sobre a ilicitude do fato",
+                    "Erro sobre a aplicação da lei penal",
+                    "Erro sobre a competência do juízo"
+                ],
+                correct: 1,
+                explanation: "O erro de proibição recai sobre a ilicitude do fato, diferentemente do erro de tipo, que recai sobre as circunstâncias do fato, sobre elementos do tipo penal (página 211)."
+            },
+            {
+                question: "Qual princípio determina que a lei penal não retroagirá, salvo para beneficiar o réu?",
+                options: [
+                    "Princípio da irretroatividade da lei penal",
+                    "Princípio da legalidade",
+                    "Princípio da intervenção mínima",
+                    "Princípio da anterioridade da lei penal"
+                ],
+                correct: 0,
+                explanation: "O princípio da irretroatividade da lei penal está previsto no art. 5º, XL, da Constituição Federal, que determina que 'a lei penal não retroagirá, salvo para beneficiar o réu' (página 67)."
+            },
+            {
+                question: "Qual teoria sobre o lugar do crime é adotada pelo Direito brasileiro?",
+                options: [
+                    "Teoria da ação",
+                    "Teoria do resultado",
+                    "Teoria da ubiquidade",
+                    "Teoria da intenção"
+                ],
+                correct: 2,
+                explanation: "O Direito brasileiro adota a teoria pura da ubiquidade, mista ou unitária, segundo a qual o lugar do crime tanto pode ser o da ação como o do resultado (página 87)."
+            },
+            {
+                question: "Qual princípio rege o conflito aparente de normas quando uma norma especial prevalece sobre uma geral?",
+                options: [
+                    "Princípio da subsidiariedade",
+                    "Princípio da consunção",
+                    "Princípio da especialidade",
+                    "Princípio da alternatividade"
+                ],
+                correct: 2,
+                explanation: "O princípio da especialidade determina a prevalência da norma especial em comparação com a geral, evitando o bis in idem (página 97)."
+            },
+            {
+                question: "Qual elemento NÃO caracteriza o crime comissivo por omissão?",
+                options: [
+                    "Abstenção da atividade que a norma impõe",
+                    "Superveniência do resultado típico",
+                    "Existência da situação geradora do dever jurídico de agir",
+                    "Ação positiva do agente"
+                ],
+                correct: 3,
+                explanation: "São elementos do crime comissivo por omissão: a) a abstenção da atividade que a norma impõe; b) la superveniência do resultado típico em decorrência da omissão; c) a existência da situação geradora do dever jurídico de agir (figura do garantidor) (página 134)."
+            },
+            {
+                question: "Qual é a diferença fundamental entre dolo eventual e culpa consciente?",
+                options: [
+                    "No dolo eventual o agente assume o risco, na culpa consciente confia que o resultado não ocorrerá",
+                    "No dolo eventual o agente não prevê o resultado, na culpa consciente prevê",
+                    "No dolo eventual há elemento intelectual, na culpa consciente não",
+                    "No dolo eventual há elemento volitivo, na culpa consciente não"
+                ],
+                correct: 0,
+                explanation: "No dolo eventual o agente assume o risco de produzir o resultado, enquanto na culpa consciente o agente conhece a perigosidade da sua conduta, representa a produção do resultado típico como possível, mas age confiando convictamente que ele não ocorrerá (página 175)."
+            },
+            {
+                question: "Qual princípio permite a aplicação da lei penal brasileira a fatos praticados no estrangeiro quando ofendem bens jurídicos fundamentais do Estado?",
+                options: [
+                    "Princípio da territorialidade",
+                    "Princípio da nacionalidade",
+                    "Princípio real ou de proteção",
+                    "Princípio da universalidade"
+                ],
+                correct: 2,
+                explanation: "O princípio real, de defesa ou de proteção permite a extensão da jurisdição penal do Estado titular do bem jurídico lesado, para além dos seus limites territoriais, fundamentado na nacionalidade do bem jurídico lesado (página 82)."
+            },
+            {
+                question: "O que caracteriza a embriaguez preordenada?",
+                options: [
+                    "Embriaguez decorrente de caso fortuito",
+                    "Embriaguez que isenta de pena",
+                    "Embriaguez com a finalidade de cometer um crime",
+                    "Embriaguez patológica"
+                ],
+                correct: 2,
+                explanation: "Na embriaguez preordenada, o agente ingere bebida alcoólica ou consome substância de efeitos análogos com a finalidade de cometer um crime (página 209)."
+            },
+            {
+                question: "Qual é a consequência do erro de proibição escusável?",
+                options: [
+                    "Exclusão da culpabilidade",
+                    "Redução da pena",
+                    "Agravação da pena",
+                    "Conversão do dolo em culpa"
+                ],
+                correct: 0,
+                explanation: "No caso do erro escusável, afasta-se a culpabilidade, ao passo que o erro inescusável acarreta apenas a diminuição da pena (página 212)."
+            },
+            {
+                question: "Qual princípio determina que nem todas as ações que lesionam bens jurídicos são proibidas pelo Direito Penal?",
+                options: [
+                    "Princípio da intervenção mínima",
+                    "Princípio da fragmentariedade",
+                    "Princípio da ofensividade",
+                    "Princípio da adequação social"
+                ],
+                correct: 1,
+                explanation: "Pelo princípio da fragmentariedade, nem todas as ações que lesionam bens jurídicos são proibidas pelo Direito Penal, como nem todos os bens jurídicos são por ele protegidos (página 33)."
+            },
+            {
+                question: "O que caracteriza as leis penais em branco?",
+                options: [
+                    "Leis que não descrevem crimes nem cominam pena",
+                    "Leis com preceitos genéricos que precisam de complementação",
+                    "Leis que estabelecem normas permissivas",
+                    "Leis que explicam o conteúdo de outras normas"
+                ],
+                correct: 1,
+                explanation: "As leis penais em branco são normas incompletas, com preceitos genéricos ou indeterminados, que precisam da complementação de outras normas (página 60)."
+            },
+            {
+                question: "Qual elemento NÃO caracteriza o estado de necessidade?",
+                options: [
+                    "Perigo atual",
+                    "Agressão injusta",
+                    "Perigo involuntário",
+                    "Inevitabilidade do perigo de outro modo"
+                ],
+                correct: 1,
+                explanation: "A situação justificante do estado de necessidade caracteriza-se pela existência de perigo para o bem jurídico - definido como atual, involuntário e inevitável sem lesão de outro bem jurídico (página 182). A agressão injusta caracteriza a legítima defesa."
+            },
+            {
+                question: "Qual conceito de crime prevalece na dogmática penal contemporânea?",
+                options: [
+                    "Crime como ente jurídico",
+                    "Crime como violação da norma penal",
+                    "Crime como ação típica, antijurídica e culpável",
+                    "Crime como fenômeno social"
+                ],
+                correct: 2,
+                explanation: "O conceito analítico predominante passou a definir o crime como a ação típica, antijurídica e culpável (página 118)."
+            },
+            {
+                question: "O que caracteriza a actio libera in causa?",
+                options: [
+                    "Ação praticada em estado de inconsciência",
+                    "Ação praticada por inimputável",
+                    "Autoincapacitação temporária para praticar crime",
+                    "Ação praticada sob coação moral"
+                ],
+                correct: 2,
+                explanation: "A actio libera in causa consiste na autoincapacitação temporária com o propósito de praticar crime determinado ou em situação de previsibilidade de praticar crime determinado (página 207)."
+            },
+            {
+                question: "Qual princípio estabelece que a lei posterior mais benéfica retroage para alcançar fatos anteriores?",
+                options: [
+                    "Princípio da irretroatividade",
+                    "Princípio da ultratividade",
+                    "Princípio da retroatividade da lei mais benigna",
+                    "Princípio da sucessão de leis"
+                ],
+                correct: 2,
+                explanation: "Quando a lei posterior for mais benéfica, retroagirá para alcançar fatos cometidos antes de sua vigência (página 68)."
+            },
+            {
+                question: "Qual elemento NÃO integra o conceito de bem jurídico segundo Jorge de Figueiredo Dias?",
+                options: [
+                    "Expressão de um interesse",
+                    "Manutenção ou integridade de um estado, objeto ou bem",
+                    "Relevância socialmente reconhecida",
+                    "Valor determinado exclusivamente pelo legislador"
+                ],
+                correct: 3,
+                explanation: "Para Jorge de Figueiredo Dias, bem jurídico é 'a expressão de um interesse, da pessoa ou da comunidade, na manutenção ou integridade de um certo estado, objeto ou bem em si mesmo socialmente relevante e por isso juridicamente reconhecido como valioso' (página 24)."
+            },
+            {
+                question: "Qual teoria distingue entre tipo legal, tipo de injusto e tipo de garantia?",
+                options: [
+                    "Teoria causalista",
+                    "Teoria finalista",
+                    "Teoria funcionalista",
+                    "Teoria tridimensional do tipo"
+                ],
+                correct: 3,
+                explanation: "O conceito de tipo pode ser definido de três diferentes pontos de vista: a) como tipo legal; b) como tipo de injusto; c) como tipo de garantia (página 154)."
+            },
+            {
+                question: "O que caracteriza o excesso nas causas de justificação?",
+                options: [
+                    "Ausência de qualquer elemento justificante",
+                    "Exercício além dos limites da norma permissiva",
+                    "Erro sobre os pressupostos da justificativa",
+                    "Inexistência de culpabilidade"
+                ],
+                correct: 1,
+                explanation: "Em qualquer das causas de justificação, quando o agente, dolosa ou culposamente, exceder-se dos limites da norma permissiva, responderá pelo excesso (página 196)."
+            },
+            {
+                question: "Qual princípio estabelece que a lei penal aplicável é a vigente ao tempo da prática do crime?",
+                options: [
+                    "Princípio da legalidade",
+                    "Princípio da anterioridade",
+                    "Princípio tempus regit actum",
+                    "Princípio da ultratividade"
+                ],
+                correct: 2,
+                explanation: "A lei aplicável à repressão da prática do crime é a lei vigente ao tempo de sua execução, segundo o princípio tempus regit actum (página 64)."
+            },
+            {
+                question: "Qual elemento NÃO caracteriza a coação moral irresistível?",
+                options: [
+                    "Ameaça ou promessa de mal",
+                    "Impossibilidade de resistência pelo coagido",
+                    "Responsabilidade penal apenas do coator",
+                    "Exclusão da conduta do coagido"
+                ],
+                correct: 3,
+                explanation: "Na coação moral irresistível, a responsabilidade penal desloca-se da figura do coagido para a do coator, mas não há exclusão da conduta do coagido (página 214)."
+            },
+            {
+                question: "Qual é a principal crítica à teoria finalista da ação?",
+                options: [
+                    "Não explica os crimes omissivos",
+                    "Não se aplica aos crimes culposos",
+                    "Separa injustificadamente vontade e conteúdo",
+                    "Desconsidera o aspecto social da ação"
+                ],
+                correct: 1,
+                explanation: "A crítica mais contundente sofrida pela teoria finalista refere-se aos crimes culposos, cujo resultado se produz de forma puramente causal, não sendo abrangido pela vontade do autor (página 125)."
+            },
+            {
+                question: "Qual princípio estabelece que condutas socialmente adequadas não podem ser consideradas criminosas?",
+                options: [
+                    "Princípio da insignificância",
+                    "Princípio da adequação social",
+                    "Princípio da ofensividade",
+                    "Princípio da intervenção mínima"
+                ],
+                correct: 1,
+                explanation: "Pelo princípio da adequação social, há condutas que por sua 'adequação social' não podem ser consideradas criminosas (página 36)."
+            }
+        ];
+
+        // Variáveis para controlar o estado do quiz
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        let timer;
+        let countdownValue = 10;
+
+        // Função para inicializar o quiz
+        function initQuiz() {
+            showQuestion();
+            updateProgress();
+        }
+
+        // Função para exibir a questão atual
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.innerHTML = `
+                    <label>
+                        <input type="radio" name="answer" value="${index}">
+                        ${option}
+                    </label>
+                `;
+                optionsContainer.appendChild(optionElement);
+                
+                // Adicionar evento de clique para selecionar a opção
+                optionElement.addEventListener('click', function() {
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    const radioInput = this.querySelector('input[type="radio"]');
+                    radioInput.checked = true;
+                });
+            });
+            
+            // Resetar elementos de interface
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('timerContainer').style.display = 'none';
+            
+            // Limpar seleção anterior
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.querySelectorAll('input[name="answer"]').forEach(input => {
+                input.checked = false;
+            });
+        }
+
+        // Função para verificar a resposta
+        function checkAnswer() {
+            const selectedOption = document.querySelector('input[name="answer"]:checked');
+            const feedback = document.getElementById('feedback');
+            
+            if (!selectedOption) {
+                alert('Por favor, selecione uma resposta.');
+                return;
+            }
+            
+            const answer = parseInt(selectedOption.value);
+            const question = questions[currentQuestion];
+            const isCorrect = answer === question.correct;
+            
+            // Armazenar a resposta do usuário
+            userAnswers.push({
+                question: question.question,
+                userAnswer: question.options[answer],
+                correctAnswer: question.options[question.correct],
+                isCorrect: isCorrect,
+                explanation: question.explanation
+            });
+            
+            // Atualizar pontuação
+            if (isCorrect) {
+                score++;
+                feedback.innerHTML = `<p class="correct">✓ Resposta correta!</p><p>${question.explanation}</p>`;
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.innerHTML = `
+                    <p class="incorrect">✗ Resposta incorreta.</p>
+                    <p>A resposta correta é: <strong>${question.options[question.correct]}</strong></p>
+                    <p>${question.explanation}</p>
+                `;
+                feedback.className = 'feedback incorrect';
+            }
+            
+            feedback.style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'block';
+            
+            // Atualizar contador de acertos
+            updateProgress();
+            
+            // Iniciar contador para próxima questão
+            startCountdown();
+        }
+
+        // Função para iniciar contador para próxima questão
+        function startCountdown() {
+            countdownValue = 10;
+            document.getElementById('timerContainer').style.display = 'block';
+            document.getElementById('countdown').textContent = countdownValue;
+            
+            timer = setInterval(() => {
+                countdownValue--;
+                document.getElementById('countdown').textContent = countdownValue;
+                
+                if (countdownValue <= 0) {
+                    clearInterval(timer);
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        // Função para avançar para a próxima questão
+        function nextQuestion() {
+            clearInterval(timer);
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                showQuestion();
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        // Função para atualizar a barra de progresso
+        function updateProgress() {
+            const progressFill = document.getElementById('progressFill');
+            const progressCount = document.getElementById('progressCount');
+            const scoreCount = document.getElementById('scoreCount');
+            
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressCount.textContent = `Questão ${currentQuestion + 1} de ${questions.length}`;
+            scoreCount.textContent = `Acertos: ${score}/${currentQuestion}`;
+        }
+
+        // Função para exibir os resultados
+        function showResults() {
+            const questionContainer = document.getElementById('questionContainer');
+            const results = document.getElementById('results');
+            const scoreText = document.getElementById('scoreText');
+            const performanceText = document.getElementById('performanceText');
+            
+            questionContainer.style.display = 'none';
+            results.style.display = 'block';
+            
+            const percentage = (score / questions.length) * 100;
+            scoreText.innerHTML = `
+                ${score} de ${questions.length} questões<br>
+                <span style="font-size: 2.5rem;">${percentage.toFixed(1)}%</span>
+            `;
+            
+            // Mensagem de desempenho
+            if (percentage >= 90) {
+                performanceText.textContent = "Excelente! Você demonstrou domínio do conteúdo de Direito Penal I.";
+            } else if (percentage >= 70) {
+                performanceText.textContent = "Bom trabalho! Você tem um bom conhecimento de Direito Penal I.";
+            } else if (percentage >= 50) {
+                performanceText.textContent = "Resultado regular. Recomenda-se revisar os conceitos principais.";
+            } else {
+                performanceText.textContent = "É necessário estudar mais o conteúdo de Direito Penal I.";
+            }
+        }
+
+        // Função para baixar as questões com respostas
+        function downloadQuestions() {
+            let content = `RESULTADO DO QUIZ DE DIREITO PENAL I\n`;
+            content += `============================================\n\n`;
+            content += `Data: ${new Date().toLocaleDateString('pt-BR')}\n`;
+            content += `Acertos: ${score} de ${questions.length} (${(score/questions.length*100).toFixed(1)}%)\n\n`;
+            
+            content += `DETALHAMENTO DAS QUESTÕES:\n`;
+            content += `==========================\n\n`;
+            
+            userAnswers.forEach((answer, index) => {
+                content += `QUESTÃO ${index + 1}:\n`;
+                content += `Pergunta: ${answer.question}\n`;
+                content += `Sua resposta: ${answer.userAnswer} ${answer.isCorrect ? '(CORRETA)' : '(INCORRETA)'}\n`;
+                if (!answer.isCorrect) {
+                    content += `Resposta correta: ${answer.correctAnswer}\n`;
+                }
+                content += `Explicação: ${answer.explanation}\n\n`;
+                content += `----------------------------------------\n\n`;
+            });
+            
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `quiz-direito-penal-resultado-${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Adicionar eventos aos botões
+        document.addEventListener('DOMContentLoaded', function() {
+            initQuiz();
+            
+            document.getElementById('submitBtn').addEventListener('click', checkAnswer);
+            document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+            document.getElementById('downloadBtn').addEventListener('click', downloadQuestions);
+            document.getElementById('restartBtn').addEventListener('click', function() {
+                location.reload();
+            });
+        });
+    </script>
+</body>
+</html>
